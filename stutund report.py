@@ -73,3 +73,35 @@ print(df[display_columns].to_string(index=False))
 
 passed_df = df[df["status"] == "Pass"].copy()
 print("student who passed all the subjects:", len(passed_df)/len(df))
+
+top5=passed_df.sort_values(by="Average", ascending=False).head(5)
+print("\nTop 5 Students:")
+print(top5[["Name", "Average", "Grade","status"]].to_string(index=False))
+
+print("\nsubject-wise analysis:")
+print("-"*55)
+for subject in subjects:
+    col=df[subject]
+    passed_count = (col >= 40).sum()
+    print(f"{subject}: Passed: {passed_count}, Failed: {len(col) - passed_count}, Average: {col.mean():.2f}, Highest: {col.max()}, Lowest: {col.min()}")
+
+print("\nOverall grade distribution:")
+print("-"*55)
+grade_counts = df["Grade"].value_counts().sort_index()
+for grade, count in grade_counts.items():
+    bar="█" * count
+    print(f"Grade {grade}: {count} students | {bar}")
+
+failed_df = df[df["passed_subjects"] == False]
+print("\nStudents who failed in one or more subjects:", len(failed_df))
+print("-"*55)
+for _,row in failed_df.iterrows():
+    failed_subjects = [subject for subject in subjects if row[subject] < 40]
+    print(f"{row['Name']} failed in: {', '.join(failed_subjects)}")
+
+print("="*55)
+print(f"Class Average Score: {df['Average'].mean():.2f}")
+print(f"highest Average Score: {df['Average'].max():.2f} (Student: {df.loc[df['Average'].idxmax(), 'Name']})")
+print(f"lowest Average Score: {df['Average'].min():.2f} (Student: {df.loc[df['Average'].idxmin(), 'Name']})")
+print(f"passed rate: {len(passed_df)/len(df)*100:.2f}%")
+print("="*55)
