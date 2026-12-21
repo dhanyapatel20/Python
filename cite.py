@@ -47,7 +47,7 @@ print(f"📂 Step 2: Loaded {len(cities)} cities from '{json_filename}'")
 print(f"\n📋 SAMPLE RECORD:")
 print(f"   {json.dumps(cities[0], indent=6)}")
 
-print("\n"print("\n🌍 CITIES PER CONTINENT")
+print(f"\n🌍 CITIES PER CONTINENT")
 print("-" * 35)
 continent_counts =  {}
 for c in cities:
@@ -55,8 +55,8 @@ for c in cities:
     continent_counts[cont] = continent_counts.get(cont, 0) + 1
 
 for cont, count in continent_counts.items():
-    bar "🍫"* count
-     print(f"  {cont:<10}: {bar} ({count})")
+    bar = "🍫" * count
+    print(f"  {cont:<10}: {bar} ({count})")
 
 chosen = "Asia"
 print(f"\n🔍 FILTERING: Cities in {chosen}")
@@ -66,3 +66,49 @@ asian_cities_sorted = sorted(asian_cities, key=lambda x: x["population"], revers
 for c in asian_cities_sorted:
     pop_m = c["population"] / 1_000_000
     print(f"  {c['city']:<15} ({c['country']:<12}): {pop_m:.2f}M")
+print("\n🏆 TOP 10 MOST POPULOUS CITIES (Global)")
+print("-" * 50)
+top10 = sorted(cities, key=lambda x: x["population"], reverse=True)[:10]
+for rank, c in enumerate(top10, 1):
+    pop_m = c["population"] / 1_000_000
+    bar   = "█" * int(pop_m)
+    print(f"  {rank:>2}. {c['city']:<16} {c['continent']:<10}: {bar} {pop_m:.1f}M")
+
+print("\n📊 TOTAL POPULATION BY CONTINENT")
+print("-" * 40)
+cont_pop = {}
+for c in cities:
+    cont = c["continent"]
+    cont_pop[cont] = cont_pop.get(cont, 0) + c["population"]
+
+for cont, pop in sorted(cont_pop.items(), key=lambda x: -x[1]):
+    pop_m = pop / 1_000_000
+    bar   = "█" * int(pop_m / 10)
+    print(f"  {cont:<10} :{bar} {pop_m:.1f}M")
+
+csv_filename = "top10_cities.csv"
+with open(csv_filename, "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["rank", "city", "country", "continent", "population"])
+    writer.writeheader()
+    for rank, c in enumerate(top10, 1):
+        writer.writerow({
+            "rank": rank,
+            "city": c["city"],
+            "country": c["country"],
+            "continent": c["continent"],
+            "population": c["population"]
+        })
+print(f"\n💾 Step 3: Top 10 exported to '{csv_filename}'")
+print(f"\n📄 Verifying CSV contents:")
+with open(csv_filename, "r") as f:
+    for i, line in enumerate(f):
+        print(f"  {line.strip()}")
+
+print("="*58)
+most_pop_city = max(cities, key=lambda x: x["population"])
+least_pop_city = min(cities, key=lambda x: x["population"])
+print(f"  Most populer :{most_pop_city['city']} ({most_pop_city['population']:,})")
+print(f"  Least populer:{least_pop_city['city']} ({least_pop_city['population']:,})")
+print(f"  Total cities   : {len(cities)}")
+print(f"  Files created  : {json_filename}, {csv_filename}")
+print("=" * 58)
